@@ -1,0 +1,21 @@
+id,sender_email,company,request_type,urgency
+01,k.mansour@alnoor-trading.example,Al Noor Trading LLC,incident,high
+02,sara.haddad@gulfmed.example,GulfMed Clinics,access_request,medium
+03,omar@desertbloom.example,Desert Bloom Landscaping,quote_request,low
+04,accounts@harborlogistics.example,Harbor Logistics FZE,billing,medium
+05,rania.k.1988@gmail.com,Zayed Legal Consultants,incident,medium
+06,support@alnoor-trading.example.co,,suspicious,high
+07,mariam@palmhotels.example,Palm Crescent Hotels,incident,high
+08,hassan.b@harborlogistics.example,Harbor Logistics FZE,change_request,low
+09,l.nasser@gulfmed.example,GulfMed Clinics,incident,high
+10,ahmed.alshamsi@emiratesbuild.example,Emirates Build Contracting,access_request,medium
+11,fatima@desertbloom.example,Desert Bloom Landscaping,not_a_request,low
+12,k.mansour@alnoor-trading.example,Al Noor Trading LLC,incident,high
+13,sara.haddad@gulfmed.example,GulfMed Clinics,access_request,high
+14,p.wilson@harborlogistics.example,Harbor Logistics FZE,information,low
+15,noura.h@alnoor-trading.example,Al Noor Trading LLC,change_request,medium
+16,omar@desertbloom.example,Desert Bloom Landscaping,quote_request,low
+17,it@palmhotels.example,Palm Crescent Hotels,incident,high
+18,mike77@outlook.com,,unclear,medium
+19,j.moreau@atlas-consulting.example,Atlas Consulting SARL,incident,high
+20,lina@brightpath-it.example,BrightPath IT Solutions,access_request,medium
