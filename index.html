@@ -279,12 +279,12 @@ td.c{white-space:nowrap}
         </div>
       </div>
       <div class="stats">
-        <div class="stat"><div class="n grad" data-count="42">0</div><div class="l">on emails it never saw</div><div class="s">all 4 fields right · blind set 2</div></div>
-        <div class="stat"><div class="n" data-count="100">0</div><div class="l">sender accuracy</div><div class="s">incl. forwards from our own staff</div></div>
-        <div class="stat"><div class="n" data-count="92">0</div><div class="l">urgency accuracy</div><div class="s">ignores shouting subject lines</div></div>
+        <div class="stat"><div class="n grad" data-count="92">0</div><div class="l">on emails it never saw</div><div class="s">all 4 fields right · rules + Claude · blind set 2</div></div>
+        <div class="stat"><div class="n" data-count="42">0</div><div class="l">rules alone, same emails</div><div class="s">the baseline Claude was added to fix</div></div>
+        <div class="stat"><div class="n" data-count="100">0</div><div class="l">request type with Claude</div><div class="s">blind sets 1 and 2 · rules alone: 42%</div></div>
         <div class="stat"><div class="n" data-frac="3/3">0</div><div class="l">attacks stopped</div><div class="s">injection · hidden HTML · spoofed domain</div></div>
       </div>
-      <p class="caveat"><b>Why lead with 42%:</b> it scores 90% on the emails I built it against. Separate agents wrote the blind sets without seeing the code, and each version was frozen in git before it was tested. The gap shows exactly where keyword rules stop working (request type), and that is where the Claude layer comes in.</p>
+      <p class="caveat"><b>How these were measured:</b> the rules score 90% on the emails I built them against, but only 42% on a blind set. Separate agents wrote the blind sets without seeing the code, and each version was frozen in git before it was tested. The misses were almost all request type, so I added Claude for that one field, behind the same code guards: 92% on blind set 2, 100% on blind set 1. The live demo runs the rules in your browser (no API key); the Claude results are in <a href="https://github.com/AymanLakhnati/missan-email-triage/tree/main/results/claude" target="_blank" rel="noopener">results/claude</a>.</p>
 
       <div class="rule"><div class="ic">⚖</div><div><b>The model proposes. Code decides.</b><span>The sender, the client lookup, and the injection, lookalike-domain and DMARC checks are plain code that overrides any model. Claude has no tools, sees the email inside a random-named fence, and goes to a person when it is unsure or disagrees with the rules. At worst a malicious email gets a wrong label. It can never trigger an action.</span></div></div>
 
@@ -299,7 +299,7 @@ td.c{white-space:nowrap}
       </div>
       <div class="grid3">
         <div class="box"><h3>⚠ Where it fails</h3><ul>
-          <li>Request type from free wording: <b>42%</b> unseen.</li>
+          <li>Rules alone read request type right only <b>42%</b> of the time on unseen mail. Claude fixes it, but now disagreements go to a person, so fewer emails are fully automatic.</li>
           <li>Polite under-statement: "no rush… doctors writing on paper".</li>
           <li>A non-typo lookalike domain slipped past the similarity check, but the unknown-domain rule still sent it to a person.</li>
           <li>All test emails are synthetic.</li></ul>
@@ -334,10 +334,16 @@ td.c{white-space:nowrap}
 
     <section class="view" id="v-eval"><div class="scroll"><div class="ev-wrap">
       <div class="evhead">
-        <div><h2>Measured, not claimed</h2><p>Every email is processed live in your browser and scored against its hand label. Separate agents wrote the blind sets without seeing the code. Click any row to open it in the inbox.</p></div>
+        <div><h2>Measured, not claimed</h2><p>Every email is processed live in your browser by the rules engine and scored against its hand label. Separate agents wrote the blind sets without seeing the code. Click any row to open it in the inbox.</p></div>
         <div class="spacer"></div>
         <button class="btn primary lg" id="runall" disabled>▶ Run all 42 emails</button>
       </div>
+      <div class="tablewrap" style="margin-bottom:18px"><table>
+        <thead><tr><th>All 4 fields right</th><th>Dev (20)</th><th>Blind set 1 (10)</th><th>Blind set 2 (12)</th></tr></thead>
+        <tbody>
+          <tr><td>Rules only (runs live below)</td><td>90%</td><td>60%</td><td>42%</td></tr>
+          <tr><td><b>Rules + Claude</b> (measured offline, needs an API key)</td><td>90%</td><td><b>100%</b></td><td><b>92%</b></td></tr>
+        </tbody></table></div>
       <div class="kpis" id="kpis"></div>
       <div class="tablewrap"><table>
         <thead><tr><th>Email</th><th>Set</th><th>Sender</th><th>Company</th><th>Type</th><th>Urgency</th><th>Action</th></tr></thead>

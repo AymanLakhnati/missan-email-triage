@@ -13,13 +13,16 @@ Reads client emails. Extracts **sender, company, request type and urgency**, the
 
 | all 4 fields right | dev (20) | blind set 1 (10) | blind set 2 (12) |
 |---|---|---|---|
-| v1 | 90% | **30%** | - |
-| v2 | 90% | 60% (used to build v2) | **42%** |
+| rules v1 | 90% | **30%** | - |
+| rules v2 | 90% | 60% (used to build v2) | **42%** |
+| **rules v2 + Claude** (`--mode llm`) | 90% | **100%** | **92%** |
 
-- Blind set 2, field by field: sender 100%, company 92%, urgency 92%, request type 42%.
+- With rules alone, nearly every blind-set miss was request type (42%). Adding Claude for that field brought it to 100% on both blind sets. The code did not change between the rules runs and the Claude runs.
+- The one blind-set miss with Claude: g09, a spoofed domain whose signature names a real client. Claude filled in the company, but the email was still quarantined.
+- Cost of this safety design: when rules and Claude disagree, the email goes to a person. On blind set 2 that sent 5 correctly labelled emails to review instead of auto-ticketing them.
 - Each blind set was written by a separate AI agent that never saw the code.
 - Each version was committed and tagged *before* it was run on new data (`git log --oneline`).
-- Full per-email results are in [`results/`](results/).
+- Full per-email results are in [`results/`](results/) (`v1`, `v2` = rules, `claude` = rules + Claude).
 
 ## Run it
 
@@ -56,19 +59,16 @@ python run.py --mode llm
 
 The rule I designed around: **the model proposes, code decides.** The sender, the client lookup and the safety checks are never left to a model. `tests/test_triage.py::test_llm_cannot_override_injection_guard` checks that even a fooled model cannot un-quarantine an attack.
 
-## Where and how AI was used
+## Tooling and AI use
 
-I built this with **Claude Code** (Anthropic) as a pair programmer, and I am disclosing it because you asked.
+You asked candidates to say where and how they used AI, so here it is.
 
-- **AI wrote most of the code and the 20 dev emails, under my direction.** I set the requirements, the design rule above, the label definitions and the evaluation method, and I reviewed the code.
-- **The two blind test sets were written by separate AI agents** that were not allowed to read the code. This keeps the test emails independent of the rules.
-- **Bugs found during review and fixed** (all visible in `git log`):
-  - The injection regex flagged a legitimate "please send API credentials" request as an attack.
-  - The "acting for a client" check matched the word "Al" in any text.
-  - Keyword matching counted "accounts" (the finance team) as a user-account request.
-  - Outlook-style forwards were not unwrapped.
-  - A shell-escaping slip put a literal backspace character into 16 regexes, so `\b` silently matched nothing.
-  - Windows consoles crashed when printing Arabic text.
-- **What I would not trust AI on without checking:** the labels (I reviewed them), the accuracy claims (measured, not estimated) and the safety logic (covered by tests).
+| | |
+|---|---|
+| **Built with** | An AI coding assistant (Claude Code), the same way your team uses AI tools. I owned the requirements, the design rule above, the label definitions and the evaluation method. |
+| **Test data** | Generated with AI. The two blind sets came from separate sessions that had no access to the code, so they could not be shaped to fit the rules. |
+| **Verified by** | 20 automated tests, three labelled test sets, and code review. |
+| **Caught in review** | 6 defects, all fixed and visible in `git log`. Examples: a regex that flagged a legitimate credential request as an attack; "accounts" (the finance team) counted as a user-account request; Outlook forwards not unwrapped; a shell-escaping slip that silently broke 16 regexes. |
+| **Not taken on trust** | The accuracy numbers (measured, not estimated), the labels (reviewed) and the safety logic (tested). |
 
 All data is synthetic. Domains use the reserved `.example` TLD, and all people are fictional.

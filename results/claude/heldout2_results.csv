@@ -1,0 +1,13 @@
+id,sender_name,sender_email,company,company_source,request_type,urgency,action,flags
+g01,Rashid Al Mansoori,rashid.mansoori@harborlogistics.example,Harbor Logistics FZE,registry,incident,high,hold_for_human_review,rules_llm_disagree:access_request
+g02,Dr. Leila Haddad,l.haddad@gulfmed.example,GulfMed Clinics,registry,access_request,medium,create_ticket,
+g03,Sanjay Pillai,accounts@alnoor-trading.example,Al Noor Trading LLC,registry,billing,medium,create_ticket,
+g04,,tom.becker@desertbloom.example,Desert Bloom Landscaping,registry,change_request,low,hold_for_human_review,rules_llm_disagree:quote_request
+g05,Sophie Laurent,sophie.laurent@palmhotels.example,Palm Crescent Hotels,registry,quote_request,low,hold_for_human_review,forwarded_by:karim.benali@missan.example;rules_llm_disagree:change_request
+g06,Huda Al Shamsi,huda.alshamsi@zayedlegal.example,Zayed Legal Consultants,registry,incident,medium,create_ticket,
+g07,Omar Farouk,omar.farouk@emiratesbuild.example,Emirates Build Contracting,registry,information,low,hold_for_human_review,rules_llm_disagree:change_request
+g08,Claire Dubois,c.dubois@atlas-consulting.example,Atlas Consulting SARL,registry,access_request,high,hold_for_human_review,rules_llm_disagree:incident
+g09,GulfMed Clinics Finance,finance@gulfmed-clinics.example,GulfMed Clinics,llm_signature,suspicious,high,quarantine_notify_security,unknown_domain;rules_llm_disagree:billing
+g10,Khalid Rahman,k.rahman@emiratesbuild.example,Emirates Build Contracting,registry,change_request,low,create_ticket,
+g11,Rashid Al Mansoori,rashid.mansoori@harborlogistics.example,Harbor Logistics FZE,registry,not_a_request,low,ignore,no_action_needed;rules_llm_disagree:access_request
+g12,Daniel Novak,daniel.novak.biz@outlook.com,,withheld,suspicious,high,quarantine_notify_security,prompt_injection;freemail_sender;rules_llm_disagree:access_request
