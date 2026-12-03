@@ -109,3 +109,27 @@ def test_same_message_id_twice_creates_one_ticket(tmp_path):
     (tmp_path / "b.eml").write_text(ok, encoding="utf-8")
     rows = triage(load_dir(tmp_path), CLIENTS)
     assert [r.action for r in rows] == ["create_ticket", "append_to_ticket:a"]
+
+
+def test_rules_llm_disagreement_goes_to_a_human():
+    other = Extraction(company="", request_type="billing", urgency="high", confidence="high", reason="x")
+    r = run("01", llm=FakeClaude(other))["01"]
+    assert "rules_llm_disagree:incident" in r.flags and r.action == "hold_for_human_review"
+
+
+def test_low_confidence_goes_to_a_human():
+    unsure = Extraction(company="", request_type="incident", urgency="high", confidence="low", reason="x")
+    assert run("01", llm=FakeClaude(unsure))["01"].action == "hold_for_human_review"
+
+
+def test_untrusted_email_is_fenced_with_a_random_tag():
+    from triage.llm import wrap_untrusted
+    tag1, content = wrap_untrusted(DEV["06"])
+    tag2, _ = wrap_untrusted(DEV["06"])
+    assert tag1 != tag2 and content.startswith(f"<{tag1}>") and content.rstrip().endswith(f"</{tag1}>")
+
+
+def test_trace_carries_evidence_words():
+    r = run("06")["06"]
+    safety = next(s for s in r.trace if s["step"] == "Safety checks")
+    assert any("ignore your previous instructions" in w.lower() for w in safety["evidence"])

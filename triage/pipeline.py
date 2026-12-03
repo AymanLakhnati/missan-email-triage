@@ -8,10 +8,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from . import rules
-from .guards import safety_flags, thread_links
+from .guards import injection_evidence, safety_flags, thread_links
 from .parse import Email
 
-REVIEW_FLAGS = ("dmarc_", "prompt_injection", "lookalike_domain", "claims_to_act_for", "unknown_domain", "freemail_sender")
+REVIEW_FLAGS = ("dmarc_", "prompt_injection", "lookalike_domain", "claims_to_act_for", "unknown_domain",
+                "freemail_sender", "llm_low_confidence", "rules_llm_disagree")
 BLOCK_FLAGS = ("prompt_injection", "lookalike_domain", "dmarc_fail")
 
 
@@ -30,8 +31,11 @@ class Row:
     trace: list[dict] = field(default_factory=list)
 
 
-def _step(trace: list[dict], step: str, verdict: str, detail: str, status: str = "ok") -> None:
-    trace.append({"step": step, "verdict": verdict, "detail": detail, "status": status})
+def _step(trace: list[dict], step: str, verdict: str, detail: str, status: str = "ok",
+          evidence: list[str] | None = None, literal: bool = False) -> None:
+    """evidence = regex fragments (or literal strings) found in the email that drove this step."""
+    trace.append({"step": step, "verdict": verdict, "detail": detail, "status": status,
+                  "evidence": evidence or [], "evidence_literal": literal})
 
 
 def _quote(words: list[str], n: int = 4) -> str:
@@ -57,7 +61,8 @@ def triage(emails: list[Email], clients: dict[str, str], llm_client=None) -> lis
         risky = [f for f in flags if f.startswith(REVIEW_FLAGS)]
         _step(trace, "Safety checks", "blocked" if any(f.startswith(BLOCK_FLAGS) for f in flags) else ("review" if risky else "passed"),
               ", ".join(flags) if flags else "Injection, lookalike-domain, DMARC and sender checks all passed.",
-              "bad" if any(f.startswith(BLOCK_FLAGS) for f in flags) else ("warn" if risky else "ok"))
+              "bad" if any(f.startswith(BLOCK_FLAGS) for f in flags) else ("warn" if risky else "ok"),
+              evidence=injection_evidence(e), literal=True)
 
         rtype, scores = rules.classify_type(e)
         evidence = rules.type_evidence(e)
@@ -66,25 +71,35 @@ def triage(emails: list[Email], clients: dict[str, str], llm_client=None) -> lis
         if rules.multiple_requests(e, scores):
             flags.append("multiple_requests")
 
+        rules_type = rtype
+        type_words = rules.matched_text(e, evidence.get(rtype, []))
+        urgency_words = rules.matched_text(e, why_urgent)
+        _step(trace, "Request type", rtype,
+              f"Email says {_quote(type_words)}." if type_words else "Too little signal to classify.",
+              "ok" if rtype != "unclear" else "warn", evidence=type_words, literal=True)
+        _step(trace, "Urgency", urgency,
+              f"Body says {_quote(urgency_words)}." if urgency_words else f"No urgency words; default for {rtype}.",
+              evidence=urgency_words, literal=True)
+
         if llm_client is not None:
             from . import llm
 
             proposal = llm.extract(e, llm_client)
             if proposal is None:
                 flags.append("llm_fallback_to_rules")
+                _step(trace, "Claude", "unavailable", "API error or refusal: kept the rules result.", "warn")
             else:
                 rtype, urgency, reason = proposal.request_type, proposal.urgency, proposal.reason
                 if source != "registry":  # registry beats anything the model reads
                     company, source = proposal.company, "llm_signature" if proposal.company else "none"
-
-        if reason == "rules":
-            _step(trace, "Request type", rtype,
-                  f"Matched {_quote(evidence.get(rtype, []))}." if evidence.get(rtype) else "Too little signal to classify.",
-                  "ok" if rtype != "unclear" else "warn")
-            _step(trace, "Urgency", urgency,
-                  f"Body says {_quote(why_urgent)}." if why_urgent else f"No urgency words; default for {rtype}.")
-        else:
-            _step(trace, "Claude proposal", f"{rtype} / {urgency}", reason)
+                agree = rtype == rules_type
+                if proposal.confidence == "low":
+                    flags.append("llm_low_confidence")
+                if not agree and rules_type != "unclear":
+                    flags.append(f"rules_llm_disagree:{rules_type}")
+                _step(trace, "Claude", f"{rtype} / {urgency} · confidence {proposal.confidence}",
+                      reason + ("" if agree else f" (rules said {rules_type})"),
+                      "ok" if agree and proposal.confidence != "low" else "warn")
 
         # Guards always win over rules and model.
         if "auto_reply" in flags or "no_action_needed" in flags:

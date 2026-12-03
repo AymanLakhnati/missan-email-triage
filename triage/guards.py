@@ -47,6 +47,12 @@ _THANKS = r"\b(thanks|thank you|merci|shukran)\b"
 THANKS_ONLY_RE = re.compile(f"{_THANKS}.{{0,200}}{_DONE}|{_DONE}.{{0,200}}{_THANKS}", re.I | re.S)
 
 
+def injection_evidence(email: Email) -> list[str]:
+    """The exact text that triggered the injection check (for the trace / UI)."""
+    text = email.subject + "\n" + email.body
+    return [m.group(0)[:120] for rx in (INJECTION_RE, HIDDEN_RE) for m in rx.finditer(text)]
+
+
 def looks_like_injection(email: Email) -> bool:
     text = email.subject + "\n" + email.body
     return bool(INJECTION_RE.search(text) or HIDDEN_RE.search(text))

@@ -29,7 +29,7 @@ python eval.py output/results_rules.csv data/labels.csv
 python run.py data/heldout2/emails --out output/b2 && python eval.py output/b2/results_rules.csv data/heldout2/labels.csv
 
 pip install -r requirements-api.txt pytest httpx
-pytest -q                                            # 16 tests
+pytest -q                                            # 20 tests
 uvicorn api:app --reload                             # REST API, docs at http://localhost:8000/docs
 docker build -t triage . && docker run -p 8000:8000 triage
 

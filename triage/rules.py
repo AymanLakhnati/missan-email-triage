@@ -126,6 +126,17 @@ def classify_urgency(email: Email, request_type: str) -> str:
     return urgency_evidence(email, request_type)[0]
 
 
+def matched_text(email: Email, patterns: list[str]) -> list[str]:
+    """The actual words in the email that the given patterns matched (for humans)."""
+    text = f"{email.subject}\n{email.body}"
+    found: list[str] = []
+    for p in patterns:
+        for m in re.finditer(r"(?<!\w)" + p, text, re.I):
+            if m.group(0) and m.group(0).lower() not in (f.lower() for f in found):
+                found.append(m.group(0))
+    return found
+
+
 def type_evidence(email: Email) -> dict[str, list[str]]:
     """Keyword hits per request type, for explaining a decision."""
     text = f" {email.subject}\n{email.body} ".lower()
