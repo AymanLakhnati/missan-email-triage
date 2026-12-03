@@ -21,28 +21,28 @@ REQUEST_TYPES = [  # order = tie-break priority
 TYPE_KEYWORDS: dict[str, list[str]] = {
     "incident": [
         r"not (working|loading|saving|opening|syncing)", r"cannot", r"can'?t", r"can not",
-        r"error", r"is down", r"crash", r"stopped", r"failed", r"broken", r"502", r"500",
+        r"error", r"is down\b", r"crash", r"stopped", r"failed", r"broken", r"502\b", r"500\b",
         r"blocked", r"suspicious", r"sign-in attempts", r"lock this down", r"outage",
         # symptoms people describe instead of naming the problem
-        r"spins?", r"stuck", r"nothing (is |gets |was )?saved", r"blank (page|screen)",
-        r"freez", r"(very |really |so )slow", r"throws? (you|me|us) (back|out)",
+        r"spins?\b", r"stuck\b", r"nothing (is |gets |was )?saved", r"blank (page|screen)",
+        r"freez", r"(very |really |so )slow\b", r"throws? (you|me|us) (back|out)",
         r"doesn'?t work", r"won'?t (load|open|start|work)", r"keeps? (crashing|failing|logging)",
         # French / Arabic basics (UAE clients write in all three)
         r"bloqu", r"ne peuvent plus", r"ne fonctionne", r"panne", r"problème", r"لا يعمل", r"عطل",
     ],
     "access_request": [
-        r"(user|new|an|her|his|their|create|windream|email) accounts?", r"accounts? (for|is locked|locked)",
-        r"password", r"permission", r"access", r"log ?in", r"credentials", r"reset", r"unlock",
+        r"(user|new|an|her|his|their|create|windream|email) accounts?\b", r"accounts? (for|is locked|locked)",
+        r"password", r"permission", r"access\b", r"log ?in\b", r"credentials", r"reset", r"unlock",
         r"new (user|starter|joiner|receptionist|employee|staff)", r"get into", r"same rights",
         r"صلاحية", r"حساب", r"accès",
     ],
-    "billing": [r"invoice", r"payment", r"charged?", r"charges", r"refund", r"credit note",
+    "billing": [r"invoice", r"payment", r"charged?\b", r"charges\b", r"refund", r"credit note",
                 r"billing", r"billed", r"فاتورة", r"factur"],
-    "change_request": [r"add an?", r"change", r"update (the|my|our)", r"modify", r"new field",
+    "change_request": [r"add an?\b", r"change", r"update (the|my|our)", r"modify", r"new field",
                        r"field to", r"signature", r"version of", r"would like (a|an|to have)"],
     "quote_request": [r"quote", r"quotation", r"proposal", r"pricing", r"price", r"estimate",
-                      r"cost", r"how much", r"demo", r"devis", r"عرض سعر"],
-    "information": [r"does", r"is it possible", r"out of curiosity", r"wondering",
+                      r"cost\b", r"how much", r"demo\b", r"devis", r"عرض سعر"],
+    "information": [r"does\b", r"is it possible", r"out of curiosity", r"wondering",
                     r"question about", r"do you support", r"compatible", r"just (gathering|checking)"],
 }
 

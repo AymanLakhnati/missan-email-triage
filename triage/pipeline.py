@@ -7,7 +7,7 @@ from . import rules
 from .guards import safety_flags, thread_links
 from .parse import Email
 
-REVIEW_FLAGS = ("prompt_injection", "lookalike_domain", "claims_to_act_for", "unknown_domain", "freemail_sender")
+REVIEW_FLAGS = ("dmarc_", "prompt_injection", "lookalike_domain", "claims_to_act_for", "unknown_domain", "freemail_sender")
 
 
 @dataclass
@@ -49,7 +49,7 @@ def triage(emails: list[Email], clients: dict[str, str], llm_client=None) -> lis
         # Guards always win over rules and model.
         if "auto_reply" in flags or "no_action_needed" in flags:
             rtype, urgency = "not_a_request", "low"
-        if any(f.startswith(("prompt_injection", "lookalike_domain")) for f in flags):
+        if any(f.startswith(("prompt_injection", "lookalike_domain", "dmarc_fail")) for f in flags):
             rtype, urgency, company, source = "suspicious", "high", "", "withheld"
 
         rows[e.id] = Row(e.id, e.sender_name, e.sender_email, company, source, rtype, urgency, flags=flags, reason=reason)

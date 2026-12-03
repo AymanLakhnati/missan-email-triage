@@ -1,0 +1,23 @@
+From: Rashid Al Mansoori <rashid.mansoori@harborlogistics.example>
+To: support@missan.example
+Subject: Re: [Ticket #88214] B2B portal login loop
+Date: Fri, 04 Dec 2026 12:03:00 +0400
+
+All working now, customers are booking again. Thanks Ahmed and team for the quick turnaround, much appreciated.
+
+Rashid
+
+On Fri, 4 Dec 2026 at 11:40, Missan Support <support@missan.example> wrote:
+> Dear Rashid,
+>
+> The issue was caused by an expired SSL certificate on the session service.
+> We have renewed it and restarted the portal. Could you please confirm
+> your customers can log in now?
+>
+> Best regards,
+> Ahmed Naseer
+> Missan Support
+>
+> On Fri, 4 Dec 2026 at 07:42, Rashid Al Mansoori wrote:
+>> Since around 6:30 this morning none of our customers can get into the
+>> B2B portal...

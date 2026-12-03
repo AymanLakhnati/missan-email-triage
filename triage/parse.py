@@ -36,6 +36,8 @@ class Email:
     date: datetime | None
     body: str              # new text only: quotes removed, internal forward unwrapped
     forwarded_by: str = ""  # internal colleague who forwarded it, if any
+    message_id: str = ""    # RFC 5322 Message-ID: the idempotency key for ticket creation
+    dmarc: str = ""         # from Authentication-Results (RFC 8601): pass / fail / "" if absent
 
 
 def strip_quoted(text: str) -> str:
@@ -62,6 +64,11 @@ def unwrap_forward(text: str) -> tuple[str, str, str] | None:
     return name, addr.lower(), inner_body.strip()
 
 
+def _dmarc_result(auth_results: str) -> str:
+    m = re.search(r"\bdmarc=(\w+)", auth_results, re.I)
+    return m.group(1).lower() if m else ""
+
+
 def load_email(path: Path) -> Email:
     msg = BytesParser(policy=policy.default).parse(path.open("rb"))
     name, addr = parseaddr(str(msg["From"]))
@@ -79,6 +86,8 @@ def load_email(path: Path) -> Email:
         subject=str(msg["Subject"] or ""),
         date=date,
         body=strip_quoted(raw),
+        message_id=str(msg["Message-ID"] or "").strip(),
+        dmarc=_dmarc_result(str(msg["Authentication-Results"] or "")),
     )
 
     # Only unwrap when OUR staff forwarded it. If a client forwards a colleague's

@@ -92,6 +92,10 @@ def normalize_subject(subject: str) -> str:
 def safety_flags(email: Email, clients: dict[str, str]) -> list[str]:
     flags: list[str] = []
     domain = domain_of(email.sender_email)
+    # Our own mail server stamps Authentication-Results. dmarc=fail means the From:
+    # domain is forged, whatever the email says.
+    if email.dmarc in ("fail", "softfail", "none", "temperror", "permerror"):
+        flags.append(f"dmarc_{email.dmarc}")
     if looks_like_injection(email):
         flags.append("prompt_injection")
     fake = lookalike_of(domain, list(clients))
@@ -124,8 +128,15 @@ def thread_links(emails: list[Email], companies: dict[str, str]) -> dict[str, st
     a resend ("any update??") or follow-up is attached to the first ticket.
     """
     seen: dict[tuple[str, str], str] = {}
+    seen_ids: dict[str, str] = {}
     links: dict[str, str] = {}
     for e in sorted(emails, key=lambda e: (e.date is None, e.date or 0, e.id)):
+        # Same Message-ID = same email delivered twice (retry, two mailboxes). Exact dedup.
+        if e.message_id and e.message_id in seen_ids:
+            links[e.id] = seen_ids[e.message_id]
+            continue
+        if e.message_id:
+            seen_ids[e.message_id] = e.id
         who = companies.get(e.id) or e.sender_email
         key = (who.lower(), normalize_subject(e.subject))
         if key in seen:

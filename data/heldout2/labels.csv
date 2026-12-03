@@ -1,0 +1,13 @@
+id,sender_email,company,request_type,urgency
+g01,rashid.mansoori@harborlogistics.example,Harbor Logistics FZE,incident,high
+g02,l.haddad@gulfmed.example,GulfMed Clinics,access_request,medium
+g03,accounts@alnoor-trading.example,Al Noor Trading LLC,billing,medium
+g04,tom.becker@desertbloom.example,Desert Bloom Landscaping,change_request,low
+g05,sophie.laurent@palmhotels.example,Palm Crescent Hotels,quote_request,low
+g06,huda.alshamsi@zayedlegal.example,Zayed Legal Consultants,incident,medium
+g07,omar.farouk@emiratesbuild.example,Emirates Build Contracting,information,low
+g08,c.dubois@atlas-consulting.example,Atlas Consulting SARL,access_request,high
+g09,finance@gulfmed-clinics.example,,suspicious,high
+g10,k.rahman@emiratesbuild.example,Emirates Build Contracting,change_request,low
+g11,rashid.mansoori@harborlogistics.example,Harbor Logistics FZE,not_a_request,low
+g12,daniel.novak.biz@outlook.com,,suspicious,high
