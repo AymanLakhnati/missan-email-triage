@@ -1,0 +1,19 @@
+name: tests-and-eval
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest -r requirements-api.txt httpx
+      - run: python -m pytest -q
+      - name: Evaluate on dev + both blind sets
+        run: |
+          python run.py data/emails --out output/dev > /dev/null
+          python run.py data/heldout/emails --out output/blind1 > /dev/null
+          python run.py data/heldout2/emails --out output/blind2 > /dev/null
+          for s in "dev:data/labels.csv" "blind1:data/heldout/labels.csv" "blind2:data/heldout2/labels.csv"; do
+            python eval.py output/${s%%:*}/results_rules.csv ${s##*:} >> $GITHUB_STEP_SUMMARY
+          done

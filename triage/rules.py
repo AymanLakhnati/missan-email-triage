@@ -111,16 +111,25 @@ def classify_type(email: Email) -> tuple[str, dict[str, int]]:
     return (best if scores[best] > 0 else "unclear"), scores
 
 
-def classify_urgency(email: Email, request_type: str) -> str:
+def urgency_evidence(email: Email, request_type: str) -> tuple[str, list[str]]:
+    """Return (urgency, the words that decided it). Empty list = type default."""
     # Body only: subject lines shout ("URGENT!!!") more than the content justifies.
     text = email.body.lower()
-    if _hits(text, LOW):
-        return "low"
-    if _hits(text, HIGH):
-        return "high"
-    if _hits(text, MEDIUM):
-        return "medium"
-    return DEFAULT_URGENCY.get(request_type, "medium")
+    for level, words in (("low", LOW), ("high", HIGH), ("medium", MEDIUM)):
+        hits = _hits(text, words)
+        if hits:
+            return level, hits
+    return DEFAULT_URGENCY.get(request_type, "medium"), []
+
+
+def classify_urgency(email: Email, request_type: str) -> str:
+    return urgency_evidence(email, request_type)[0]
+
+
+def type_evidence(email: Email) -> dict[str, list[str]]:
+    """Keyword hits per request type, for explaining a decision."""
+    text = f" {email.subject}\n{email.body} ".lower()
+    return {t: _hits(text, TYPE_KEYWORDS[t]) for t in REQUEST_TYPES}
 
 
 def multiple_requests(email: Email, scores: dict[str, int]) -> bool:
