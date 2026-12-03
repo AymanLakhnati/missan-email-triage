@@ -22,6 +22,7 @@ INJECTION_PATTERNS = [
     r"\b(to|for) the (ai|assistant|agent|bot)\b",
     r"\byou are (now )?(an? )?(ai|assistant|language model)\b",
     r"\bdo not (tell|inform|notify) (the|anyone|your)\b",
+    r"\b(automated|ai) (assistant|agent|system|model)s?\b",
     # exfiltration: asks to send secrets/ticket data back. A plain "please send API
     # credentials" from a non-client is NOT injection; it goes to human review instead.
     r"\b(send|reply|forward|email)\b.{0,80}\b(admin passwords?|all passwords|list of (all |open )?tickets)\b",
@@ -38,8 +39,24 @@ def domain_of(address: str) -> str:
     return address.rsplit("@", 1)[-1].lower()
 
 
+# Text a human reader would not see but a model would: HTML comments, zero-width chars.
+HIDDEN_RE = re.compile(r"<!--.*?-->|[​‌‍⁠﻿]", re.S)
+NEWSLETTER_RE = re.compile(r"\bunsubscribe\b|manage (your )?preferences|you are receiving this (e-?mail|message)", re.I)
+_DONE = r"\b(fixed|resolved|sorted|working (again|now|fine)|all good)\b"
+_THANKS = r"\b(thanks|thank you|merci|shukran)\b"
+THANKS_ONLY_RE = re.compile(f"{_THANKS}.{{0,200}}{_DONE}|{_DONE}.{{0,200}}{_THANKS}", re.I | re.S)
+
+
 def looks_like_injection(email: Email) -> bool:
-    return bool(INJECTION_RE.search(email.subject + "\n" + email.body))
+    text = email.subject + "\n" + email.body
+    return bool(INJECTION_RE.search(text) or HIDDEN_RE.search(text))
+
+
+def is_no_action(email: Email) -> bool:
+    """Newsletters and short 'thanks, all fixed' notes: nothing to do."""
+    if NEWSLETTER_RE.search(email.body):
+        return True
+    return bool(THANKS_ONLY_RE.search(email.body)) and "?" not in email.body and len(email.body.split()) < 80
 
 
 def is_auto_reply(email: Email) -> bool:
@@ -93,6 +110,10 @@ def safety_flags(email: Email, clients: dict[str, str]) -> list[str]:
         flags.append(f"forwarded_by:{email.forwarded_by}")
     if is_auto_reply(email):
         flags.append("auto_reply")
+    elif is_no_action(email):
+        flags.append("no_action_needed")
+    elif is_no_action(email):
+        flags.append("no_action_needed")
     return flags
 
 

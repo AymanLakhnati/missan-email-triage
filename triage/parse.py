@@ -23,7 +23,8 @@ QUOTE_MARKERS = [
     re.compile(r"^-{2,}\s*Original Message\s*-{2,}", re.M | re.I),
     re.compile(r"^>", re.M),
 ]
-FORWARD_MARKER = re.compile(r"^-{2,}\s*Forwarded message\s*-{2,}\s*$", re.M | re.I)
+# Gmail: "---------- Forwarded message ---------"; Outlook: "-----Original Message-----"
+FORWARD_MARKER = re.compile(r"^-{2,}\s*(Forwarded message|Original Message)\s*-{2,}\s*$", re.M | re.I)
 
 
 @dataclass
