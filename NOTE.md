@@ -32,7 +32,12 @@ With rules alone, blind set 2 field by field was: sender **100%**, company **92%
    - The sender, the client lookup and the safety checks are done in code, and they override the model (`tests/test_triage.py::test_llm_cannot_override_injection_guard`).
    - Anything that is not a plain client request goes to a human.
 5. **One label per email.** "Reset the nurse password, and send last month's invoice" (dev 13) is flagged `multiple_requests`, but only one ticket type is chosen.
-6. **Duplicates.** Exact duplicates (same Message-ID) and resends in the same thread are added to the first ticket. A client who reports the same problem with a new subject line will get a second ticket.
+6. **Duplicates.** The API stores tickets in SQLite with a unique index on Message-ID, so the same email sent twice gives one ticket, even after a restart. What still gets through:
+   - A client who reports the same problem with a new subject line gets a second ticket.
+   - Follow-ups in the same thread ("any update??") are only linked when they arrive in the same batch. Sent in a later request, they get their own ticket.
+   - Without a Message-ID, the key is a fingerprint of sender, date, subject and body. If a mail server changes any of these on the way, the copy looks new. If the date is missing too, two identical messages count as one.
+   - Emails held for a human are not tickets yet, so a retry of one is held again.
+   - SQLite is one file on one machine. With several API servers, the same unique index belongs in Postgres.
 7. **Arabic and French** have only a few keywords each. They work on these samples, but I would not trust them on a real inbox.
 8. **All 42 emails are synthetic.** They are plain text with clean signatures. Real mail has HTML, image signatures, attachments, 30-message threads and mixed languages. Expect real-world accuracy to be lower again until it is measured on a sample of real, anonymised emails.
 
@@ -40,5 +45,6 @@ With rules alone, blind set 2 field by field was: sender **100%**, company **92%
 
 1. Measure the Claude layer on real, anonymised mail, and track how often it disagrees with the rules (each disagreement costs a person's time).
 2. Add the signature-vs-domain check from point 1.
-3. Read mail through Microsoft Graph so that Message-ID and Authentication-Results are always present.
-4. Every week, compare the agent's labels with the labels support staff corrected, so accuracy is tracked on real data rather than assumed.
+3. Save the thread key with each ticket, so follow-ups in later requests are linked too.
+4. Read mail through Microsoft Graph so that Message-ID and Authentication-Results are always present.
+5. Every week, compare the agent's labels with the labels support staff corrected, so accuracy is tracked on real data rather than assumed.
